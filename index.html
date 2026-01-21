@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>حاسبة المعدل الفصلي</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Inter", system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #eef2ff, #f8fafc);
+            margin: 0;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+        }
+
+        h1, h3 {
+            text-align: center;
+            color: #1e293b;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .semester-select {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .semester-select button {
+            padding: 10px 20px;
+            border-radius: 999px;
+            border: none;
+            background: #6366f1;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .semester-select button:hover {
+            background: #4f46e5;
+        }
+
+        .subject {
+            background: #f9fafb;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #6366f1;
+            border-right: 5px solid #6366f1;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .input-group input {
+            width: 100px;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+            text-align: center;
+        }
+
+        .input-label {
+            text-align: center;
+            margin-bottom: 5px;
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .result {
+            margin-top: 10px;
+            font-size: 14px;
+            text-align: center;
+            color: #334155;
+            background: #f1f5f9;
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .semester-average {
+            margin-top: 30px;
+            font-size: 1.5rem;
+            text-align: center;
+            color: #16a34a;
+            font-weight: bold;
+            padding: 15px;
+            background: #f0fdf4;
+            border-radius: 10px;
+            border: 2px solid #22c55e;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .calculate-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 30px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .calculate-btn:hover {
+            background: #0da271;
+        }
+
+        .coefficient {
+            display: inline-block;
+            background: #6366f1;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+        #langToggle {
+    position: fixed; /* يبقى ثابت أثناء التمرير */
+    top: 20px;
+    left: 20px;
+    width: 40px;
+    height: 40px;
+    background-color: #10b981; /* لون أخضر */
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    transition: background 0.3s;
+}
+
+#langToggle:hover {
+    background-color: #0da271; /* تغيير أخضر عند المرور */
+}
+footer {
+    background-color: #1e293b; /* لون داكن جميل */
+    color: #f1f5f9;           /* لون نص فاتح */
+    text-align: center;        /* توسيط النص */
+    padding: 15px 20px;        /* مساحة داخلية */
+    border-top: 2px solid #6366f1; /* خط فاصل فوق الفوتر */
+    font-size: 14px;
+    position: relative;        /* لتعديل إذا أردت ثابت */
+    bottom: 0;
+    width: 100%;
+    box-shadow: 0 -3px 10px rgba(0,0,0,0.1); /* ظل خفيف */
+}
+
+footer p {
+    margin: 5px 0;
+}
+
+footer span {
+    font-weight: bold;
+    color: #10b981; /* لون مميز للعداد */
+}
+
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>حاسبة المعدل الفصلي</h1>
+    <p class="subtitle">حساب أكاديمي رسمي حسب المعاملات</p>
+     <div style="text-align:center; margin-bottom: 20px;">
+   <button id="langToggle" onclick="toggleLanguage()">عربي / English</button>
+
+</div>
+
+    <div class="semester-select">
+        <button onclick="showSemester('s1')">الفصل الأول</button>
+        <button onclick="showSemester('s2')">الفصل الثاني</button>
+        <button onclick="showSemester('s3')">الفصل الثالث</button>
+    </div>
+
+    <!-- ================= الفصل الأول ================= -->
+    <div id="semester1" class="semester">
+        <div class="subject">
+            <h3>النظم الموزعة <span class="coefficient">معامل: 3</span></h3>
+            <div class="input-label">
+                TD 50% + Exam 50%
+            </div>
+            <div class="input-group">
+                <input id="sd_td" type="number" min="0" max="20" placeholder="TD">
+                <input id="sd_tp" type="number" min="0" max="20" placeholder="TP">
+                <input id="sd_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="sd_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>الخوارزميات المتقدمة <span class="coefficient">معامل: 3</span></h3>
+            <div class="input-label">
+                TD 50% + Exam 50%
+            </div>
+            <div class="input-group">
+                <input id="algo_td" type="number" min="0" max="20" placeholder="TD">
+                <input id="algo_tp" type="number" min="0" max="20" placeholder="TP">
+                <input id="algo_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="algo_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>شبكات الاتصال <span class="coefficient">معامل: 3</span></h3>
+            <div class="input-label">
+                TD 33% + Exam 67%
+            </div>
+            <div class="input-group">
+                <input id="net_td" type="number" min="0" max="20" placeholder="TD">
+                <input id="net_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="net_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>مقدمة في علم البيانات <span class="coefficient">معامل: 2</span></h3>
+            <div class="input-label">
+                TD 50% + Exam 50%
+            </div>
+            <div class="input-group">
+                <input id="ds_td" type="number" min="0" max="20" placeholder="TD">
+                <input id="ds_tp" type="number" min="0" max="20" placeholder="TP">
+                <input id="ds_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="ds_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>التعلم الآلي <span class="coefficient">معامل: 2</span></h3>
+            <div class="input-label">
+                TP 50% + Exam 50%
+            </div>
+            <div class="input-group">
+                <input id="ml_tp" type="number" min="0" max="20" placeholder="TP">
+                <input id="ml_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="ml_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>ريادة الأعمال <span class="coefficient">معامل: 1</span></h3>
+            <div class="input-label">
+                TD 25% + Exam 75%
+            </div>
+            <div class="input-group">
+                <input id="ent_td" type="number" min="0" max="20" placeholder="TD">
+                <input id="ent_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="ent_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>الإنجليزية 1 <span class="coefficient">معامل: 1</span></h3>
+            <div class="input-label">
+                Exam 100%
+            </div>
+            <div class="input-group">
+                <input id="ang1_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="ang1_res"></div>
+        </div>
+
+        <button class="calculate-btn" onclick="calculerS1()">حساب المعدل الفصلي الأول</button>
+        <div class="semester-average" id="s1_final"></div>
+    </div>
+
+    <!-- ================= الفصل الثاني ================= -->
+    <div id="semester2" class="semester hidden">
+        <div class="subject">
+            <h3>تمثيل المعرفة والاستدلال <span class="coefficient">معامل: 3</span></h3>
+            <div class="input-label">
+                CC (متوسط TD+TP) 50% + Exam 50%
+            </div>
+            <div class="input-group">
+                <input id="rr_td" type="number" min="0" max="20" placeholder="TD">
+                <input id="rr_tp" type="number" min="0" max="20" placeholder="TP">
+                <input id="rr_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="rr_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>منطق الذكاء الاصطناعي <span class="coefficient">معامل: 3</span></h3>
+            <div class="input-label">
+                CC (متوسط TD+TP) 50% + Exam 50%
+            </div>
+            <div class="input-group">
+                <input id="log_td" type="number" min="0" max="20" placeholder="TD">
+                <input id="log_tp" type="number" min="0" max="20" placeholder="TP">
+                <input id="log_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="log_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>الحوسبة السحابية <span class="coefficient">معامل: 2</span></h3>
+            <div class="input-label">
+                TP 50% + Exam 50%
+            </div>
+            <div class="input-group">
+                <input id="cloud_tp" type="number" min="0" max="20" placeholder="TP">
+                <input id="cloud_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="cloud_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>النمذجة وتقييم الأداء <span class="coefficient">معامل: 2</span></h3>
+            <div class="input-label">
+                TP 50% + Exam 50%
+            </div>
+            <div class="input-group">
+                <input id="model_tp" type="number" min="0" max="20" placeholder="TP">
+                <input id="model_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="model_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>التعقيد والتحسين <span class="coefficient">معامل: 2</span></h3>
+            <div class="input-label">
+                CC (متوسط TD+TP) 50% + Exam 50%
+            </div>
+            <div class="input-group">
+                <input id="comp_td" type="number" min="0" max="20" placeholder="TD">
+                <input id="comp_tp" type="number" min="0" max="20" placeholder="TP">
+                <input id="comp_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="comp_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>تحليل البيانات <span class="coefficient">معامل: 2</span></h3>
+            <div class="input-label">
+                TD 30% + Exam 70%
+            </div>
+            <div class="input-group">
+                <input id="ad_td" type="number" min="0" max="20" placeholder="TD">
+                <input id="ad_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="ad_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>منهجية البحث <span class="coefficient">معامل: 1</span></h3>
+            <div class="input-label">
+                TD 33% + Exam 67%
+            </div>
+            <div class="input-group">
+                <input id="mr_td" type="number" min="0" max="20" placeholder="TD">
+                <input id="mr_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="mr_res"></div>
+        </div>
+
+        <button class="calculate-btn" onclick="calculerS2()">حساب المعدل الفصلي الثاني</button>
+        <div class="semester-average" id="s2_final"></div>
+    </div>
+
+    <!-- ================= الفصل الثالث ================= -->
+    <div id="semester3" class="semester hidden">
+        <div class="subject">
+            <h3>الذكاء الاصطناعي الموزع <span class="coefficient">معامل: 3</span></h3>
+            <div class="input-label">
+                TP 50% + Exam 50%
+            </div>
+            <div class="input-group">
+                <input id="iad_tp" type="number" min="0" max="20" placeholder="TP">
+                <input id="iad_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="iad_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>تقنيات متقدمة في الذكاء الاصطناعي <span class="coefficient">معامل: 3</span></h3>
+            <div class="input-label">
+                TD 50% + Exam 50%
+            </div>
+            <div class="input-group">
+                <input id="tai_td" type="number" min="0" max="20" placeholder="TD">
+                <input id="tai_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="tai_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>ذكاء الويب وإنترنت الأشياء <span class="coefficient">معامل: 3</span></h3>
+            <div class="input-label">
+                CC (متوسط TD+TP) 50% + Exam 50%
+            </div>
+            <div class="input-group">
+                <input id="web_td" type="number" min="0" max="20" placeholder="TD">
+                <input id="web_tp" type="number" min="0" max="20" placeholder="TP">
+                <input id="web_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="web_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>معالجة اللغة الطبيعية <span class="coefficient">معامل: 2</span></h3>
+            <div class="input-label">
+                CC (متوسط TD+TP) 50% + Exam 50%
+            </div>
+            <div class="input-group">
+                <input id="tal_td" type="number" min="0" max="20" placeholder="TD">
+                <input id="tal_tp" type="number" min="0" max="20" placeholder="TP">
+                <input id="tal_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="tal_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>النظم الحيوية المعلوماتية <span class="coefficient">معامل: 2</span></h3>
+            <div class="input-label">
+                TP 50% + Exam 50%
+            </div>
+            <div class="input-group">
+                <input id="bio_tp" type="number" min="0" max="20" placeholder="TP">
+                <input id="bio_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="bio_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>إدارة المشاريع البرمجية <span class="coefficient">معامل: 1</span></h3>
+            <div class="input-label">
+                CC 30% + Exam 70%
+            </div>
+            <div class="input-group">
+                <input id="gpl_cc" type="number" min="0" max="20" placeholder="CC">
+                <input id="gpl_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="gpl_res"></div>
+        </div>
+
+        <div class="subject">
+            <h3>الإنجليزية 2 <span class="coefficient">معامل: 1</span></h3>
+            <div class="input-label">
+                Exam 100%
+            </div>
+            <div class="input-group">
+                <input id="ang2_ex" type="number" min="0" max="20" placeholder="الامتحان">
+            </div>
+            <div class="result" id="ang2_res"></div>
+        </div>
+
+        <button class="calculate-btn" onclick="calculerS3()">حساب المعدل الفصلي الثالث</button>
+        <div class="semester-average" id="s3_final"></div>
+    </div>
+
+</div>
+
+<script>
+    // وظيفة تبديل الفصول
+    function showSemester(sem) {
+        const semesters = ["semester1", "semester2", "semester3"];
+        semesters.forEach(id => {
+            document.getElementById(id).classList.add("hidden");
+        });
+        document.getElementById("semester" + sem.charAt(sem.length - 1)).classList.remove("hidden");
+    }
+
+    // ===== الفصل الأول =====
+    function calculerS1() {
+        let total = 0;
+        let coeffTotal = 15;
+
+        // دالة لحساب CC (متوسط TD و TP)
+        function calculateCC(td, tp) {
+            if (td !== null && tp !== null) return (Number(td) + Number(tp)) / 2;
+            if (td !== null) return Number(td);
+            if (tp !== null) return Number(tp);
+            return 0;
+        }
+
+        // النظم الموزعة: CC 50% + Exam 50%
+        {
+            const td = document.getElementById('sd_td').value;
+            const tp = document.getElementById('sd_tp').value;
+            const ex = document.getElementById('sd_ex').value;
+            const coeff = 3;
+            
+            if (td && tp && ex) {
+                const cc = calculateCC(td, tp);
+                const moyenne = cc * 0.5 + Number(ex) * 0.5;
+                document.getElementById('sd_res').innerHTML = 
+                    `CC = ${cc.toFixed(2)} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // الخوارزميات المتقدمة: CC 50% + Exam 50%
+        {
+            const td = document.getElementById('algo_td').value;
+            const tp = document.getElementById('algo_tp').value;
+            const ex = document.getElementById('algo_ex').value;
+            const coeff = 3;
+            
+            if (td && tp && ex) {
+                const cc = calculateCC(td, tp);
+                const moyenne = cc * 0.5 + Number(ex) * 0.5;
+                document.getElementById('algo_res').innerHTML = 
+                    `CC = ${cc.toFixed(2)} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // شبكات الاتصال: TD 33% + Exam 67%
+        {
+            const td = document.getElementById('net_td').value;
+            const ex = document.getElementById('net_ex').value;
+            const coeff = 3;
+            
+            if (td && ex) {
+                const moyenne = Number(td) * 0.33 + Number(ex) * 0.67;
+                document.getElementById('net_res').innerHTML = 
+                    `CC = ${td} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // مقدمة في علم البيانات: CC 50% + Exam 50%
+        {
+            const td = document.getElementById('ds_td').value;
+            const tp = document.getElementById('ds_tp').value;
+            const ex = document.getElementById('ds_ex').value;
+            const coeff = 2;
+            
+            if (td && tp && ex) {
+                const cc = calculateCC(td, tp);
+                const moyenne = cc * 0.5 + Number(ex) * 0.5;
+                document.getElementById('ds_res').innerHTML = 
+                    `CC = ${cc.toFixed(2)} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // التعلم الآلي: TP 50% + Exam 50%
+        {
+            const tp = document.getElementById('ml_tp').value;
+            const ex = document.getElementById('ml_ex').value;
+            const coeff = 2;
+            
+            if (tp && ex) {
+                const moyenne = Number(tp) * 0.5 + Number(ex) * 0.5;
+                document.getElementById('ml_res').innerHTML = 
+                    `TP = ${tp} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // ريادة الأعمال: TD 25% + Exam 75%
+        {
+            const td = document.getElementById('ent_td').value;
+            const ex = document.getElementById('ent_ex').value;
+            const coeff = 1;
+            
+            if (td && ex) {
+                const moyenne = Number(td) * 0.25 + Number(ex) * 0.75;
+                document.getElementById('ent_res').innerHTML = 
+                    `CC = ${td} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // الإنجليزية 1: Exam 100%
+        {
+            const ex = document.getElementById('ang1_ex').value;
+            const coeff = 1;
+            
+            if (ex) {
+                document.getElementById('ang1_res').innerHTML = 
+                    `الامتحان = ${ex} | المعدل = ${Number(ex).toFixed(2)}`;
+                total += Number(ex) * coeff;
+            }
+        }
+
+        // حساب المعدل النهائي للفصل الأول
+        if (coeffTotal > 0) {
+            const moyenneFinale = total / coeffTotal;
+            document.getElementById('s1_final').innerHTML = 
+                `المعدل الفصلي الأول: ${moyenneFinale.toFixed(2)} / 20`;
+        }
+    }
+
+    // ===== الفصل الثاني =====
+    function calculerS2() {
+        let total = 0;
+        let coeffTotal = 15; // مجموع المعاملات: 3+3+2+2+2+2+1 = 15
+
+        function calculateCC(td, tp) {
+            if (td !== null && tp !== null) return (Number(td) + Number(tp)) / 2;
+            if (td !== null) return Number(td);
+            if (tp !== null) return Number(tp);
+            return 0;
+        }
+
+        // تمثيل المعرفة والاستدلال
+        {
+            const td = document.getElementById('rr_td').value;
+            const tp = document.getElementById('rr_tp').value;
+            const ex = document.getElementById('rr_ex').value;
+            const coeff = 3;
+            
+            if (td && tp && ex) {
+                const cc = calculateCC(td, tp);
+                const moyenne = cc * 0.5 + Number(ex) * 0.5;
+                document.getElementById('rr_res').innerHTML = 
+                    `CC = ${cc.toFixed(2)} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // منطق الذكاء الاصطناعي
+        {
+            const td = document.getElementById('log_td').value;
+            const tp = document.getElementById('log_tp').value;
+            const ex = document.getElementById('log_ex').value;
+            const coeff = 3;
+            
+            if (td && tp && ex) {
+                const cc = calculateCC(td, tp);
+                const moyenne = cc * 0.5 + Number(ex) * 0.5;
+                document.getElementById('log_res').innerHTML = 
+                    `CC = ${cc.toFixed(2)} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // الحوسبة السحابية
+        {
+            const tp = document.getElementById('cloud_tp').value;
+            const ex = document.getElementById('cloud_ex').value;
+            const coeff = 2;
+            
+            if (tp && ex) {
+                const moyenne = Number(tp) * 0.5 + Number(ex) * 0.5;
+                document.getElementById('cloud_res').innerHTML = 
+                    `TP = ${tp} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // النمذجة وتقييم الأداء
+        {
+            const tp = document.getElementById('model_tp').value;
+            const ex = document.getElementById('model_ex').value;
+            const coeff = 2;
+            
+            if (tp && ex) {
+                const moyenne = Number(tp) * 0.5 + Number(ex) * 0.5;
+                document.getElementById('model_res').innerHTML = 
+                    `TP = ${tp} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // التعقيد والتحسين
+        {
+            const td = document.getElementById('comp_td').value;
+            const tp = document.getElementById('comp_tp').value;
+            const ex = document.getElementById('comp_ex').value;
+            const coeff = 2;
+            
+            if (td && tp && ex) {
+                const cc = calculateCC(td, tp);
+                const moyenne = cc * 0.5 + Number(ex) * 0.5;
+                document.getElementById('comp_res').innerHTML = 
+                    `CC = ${cc.toFixed(2)} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // تحليل البيانات
+        {
+            const td = document.getElementById('ad_td').value;
+            const ex = document.getElementById('ad_ex').value;
+            const coeff = 2;
+            
+            if (td && ex) {
+                const moyenne = Number(td) * 0.3 + Number(ex) * 0.7;
+                document.getElementById('ad_res').innerHTML = 
+                    `CC = ${td} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // منهجية البحث
+        {
+            const td = document.getElementById('mr_td').value;
+            const ex = document.getElementById('mr_ex').value;
+            const coeff = 1;
+            
+            if (td && ex) {
+                const moyenne = Number(td) * 0.33 + Number(ex) * 0.67;
+                document.getElementById('mr_res').innerHTML = 
+                    `CC = ${td} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // حساب المعدل النهائي للفصل الثاني
+        if (coeffTotal > 0) {
+            const moyenneFinale = total / coeffTotal;
+            document.getElementById('s2_final').innerHTML = 
+                `المعدل الفصلي الثاني: ${moyenneFinale.toFixed(2)} / 20`;
+        }
+    }
+
+    // ===== الفصل الثالث =====
+    function calculerS3() {
+        let total = 0;
+        let coeffTotal = 15; // مجموع المعاملات: 3+3+3+2+2+1+1 = 15
+
+        function calculateCC(td, tp) {
+            if (td !== null && tp !== null) return (Number(td) + Number(tp)) / 2;
+            if (td !== null) return Number(td);
+            if (tp !== null) return Number(tp);
+            return 0;
+        }
+
+        // الذكاء الاصطناعي الموزع
+        {
+            const tp = document.getElementById('iad_tp').value;
+            const ex = document.getElementById('iad_ex').value;
+            const coeff = 3;
+            
+            if (tp && ex) {
+                const moyenne = Number(tp) * 0.5 + Number(ex) * 0.5;
+                document.getElementById('iad_res').innerHTML = 
+                    `TP = ${tp} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // تقنيات متقدمة في الذكاء الاصطناعي
+        {
+            const td = document.getElementById('tai_td').value;
+            const ex = document.getElementById('tai_ex').value;
+            const coeff = 3;
+            
+            if (td && ex) {
+                const moyenne = Number(td) * 0.5 + Number(ex) * 0.5;
+                document.getElementById('tai_res').innerHTML = 
+                    `TD = ${td} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // ذكاء الويب وإنترنت الأشياء
+        {
+            const td = document.getElementById('web_td').value;
+            const tp = document.getElementById('web_tp').value;
+            const ex = document.getElementById('web_ex').value;
+            const coeff = 3;
+            
+            if (td && tp && ex) {
+                const cc = calculateCC(td, tp);
+                const moyenne = cc * 0.5 + Number(ex) * 0.5;
+                document.getElementById('web_res').innerHTML = 
+                    `CC = ${cc.toFixed(2)} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // معالجة اللغة الطبيعية
+        {
+            const td = document.getElementById('tal_td').value;
+            const tp = document.getElementById('tal_tp').value;
+            const ex = document.getElementById('tal_ex').value;
+            const coeff = 2;
+            
+            if (td && tp && ex) {
+                const cc = calculateCC(td, tp);
+                const moyenne = cc * 0.5 + Number(ex) * 0.5;
+                document.getElementById('tal_res').innerHTML = 
+                    `CC = ${cc.toFixed(2)} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // النظم الحيوية المعلوماتية
+        {
+            const tp = document.getElementById('bio_tp').value;
+            const ex = document.getElementById('bio_ex').value;
+            const coeff = 2;
+            
+            if (tp && ex) {
+                const moyenne = Number(tp) * 0.5 + Number(ex) * 0.5;
+                document.getElementById('bio_res').innerHTML = 
+                    `TP = ${tp} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // إدارة المشاريع البرمجية
+        {
+            const cc = document.getElementById('gpl_cc').value;
+            const ex = document.getElementById('gpl_ex').value;
+            const coeff = 1;
+            
+            if (cc && ex) {
+                const moyenne = Number(cc) * 0.3 + Number(ex) * 0.7;
+                document.getElementById('gpl_res').innerHTML = 
+                    `CC = ${cc} | الامتحان = ${ex} | المعدل = ${moyenne.toFixed(2)}`;
+                total += moyenne * coeff;
+            }
+        }
+
+        // الإنجليزية 2
+        {
+            const ex = document.getElementById('ang2_ex').value;
+            const coeff = 1;
+            
+            if (ex) {
+                document.getElementById('ang2_res').innerHTML = 
+                    `الامتحان = ${ex} | المعدل = ${Number(ex).toFixed(2)}`;
+                total += Number(ex) * coeff;
+            }
+        }
+
+        // حساب المعدل النهائي للفصل الثالث
+        if (coeffTotal > 0) {
+            const moyenneFinale = total / coeffTotal;
+            document.getElementById('s3_final').innerHTML = 
+                `المعدل الفصلي الثالث: ${moyenneFinale.toFixed(2)} / 20`;
+        }
+    }
+     // نصوص عربية وإنجليزية
+const texts = {
+    ar: {
+        title: "حاسبة المعدل الفصلي",
+        subtitle: "حساب أكاديمي رسمي حسب المعاملات",
+        semester1: "الفصل الأول",
+        semester2: "الفصل الثاني",
+        semester3: "الفصل الثالث",
+        calculate: "حساب المعدل الفصلي",
+        td: "TD",
+        tp: "TP",
+        ex: "الامتحان",
+        coeff: "معامل",
+        result: "المعدل",
+        subjects: {
+            sd: "النظم الموزعة",
+            algo: "الخوارزميات المتقدمة",
+            net: "شبكات الاتصال",
+            ds: "مقدمة في علم البيانات",
+            ml: "التعلم الآلي",
+            ent: "ريادة الأعمال",
+            ang1: "الإنجليزية 1",
+            rr: "تمثيل المعرفة والاستدلال",
+            log: "منطق الذكاء الاصطناعي",
+            cloud: "الحوسبة السحابية",
+            model: "النمذجة وتقييم الأداء",
+            comp: "التعقيد والتحسين",
+            ad: "تحليل البيانات",
+            mr: "منهجية البحث",
+            iad: "الذكاء الاصطناعي الموزع",
+            tai: "تقنيات متقدمة في الذكاء الاصطناعي",
+            web: "ذكاء الويب وإنترنت الأشياء",
+            tal: "معالجة اللغة الطبيعية",
+            bio: "النظم الحيوية المعلوماتية",
+            gpl: "إدارة المشاريع البرمجية",
+            ang2: "الإنجليزية 2"
+        }
+    },
+    en: {
+        title: "Semester GPA Calculator",
+        subtitle: "Official Academic Calculation based on Coefficients",
+        semester1: "Semester 1",
+        semester2: "Semester 2",
+        semester3: "Semester 3",
+        calculate: "average",
+        td: "TD",
+        tp: "TP",
+        ex: "Exam",
+        coeff: "Coeff",
+        result: "Grade",
+        subjects: {
+            sd: "Distributed Systems",
+            algo: "Advanced Algorithms AAP ",
+            net: "Computer Networks",
+            ds: "Introduction to Data Science",
+            ml: "Apprentissage artificiel",
+            ent: "Entrepreneurship",
+            ang1: "English 1",
+            rr: "Knowledge Representation & Reasoning",
+            log: "AI Logic",
+            cloud: "Cloud Computing",
+            model: "Modeling & Performance Evaluation",
+            comp: "Complexity & Optimization",
+            ad: "Data Analysis",
+            mr: "Research Methodology",
+            iad: "Distributed AI",
+            tai: "Advanced AI Techniques",
+            web: "Web Intelligence & IoT",
+            tal: "Natural Language Processing",
+            bio: "Bioinformatics Systems",
+            gpl: "Software Project Management",
+            ang2: "English 2"
+        }
+    }
+};
+let currentLang = 'ar';
+
+
+function toggleLanguage() {
+    currentLang = currentLang === 'ar' ? 'en' : 'ar';
+    const lang = texts[currentLang];
+
+    document.querySelector('h1').innerText = lang.title;
+    document.querySelector('.subtitle').innerText = lang.subtitle;
+
+    // أزرار الفصول
+    const buttons = document.querySelectorAll('.semester-select button');
+    buttons[0].innerText = lang.semester1;
+    buttons[1].innerText = lang.semester2;
+    buttons[2].innerText = lang.semester3;
+
+    // تحديث أسماء المواد والنصوص
+    document.querySelectorAll('.subject').forEach(subject => {
+        const id = subject.querySelector('input')?.id.split('_')[0]; // مثلا "sd" من "sd_td"
+        if (id && lang.subjects[id]) {
+            const h3 = subject.querySelector('h3');
+            const coeffSpan = h3.querySelector('.coefficient');
+            const coeffValue = coeffSpan ? coeffSpan.dataset.value || coeffSpan.innerText.replace(/\D/g,'') : '';
+            h3.innerHTML = `${lang.subjects[id]} <span class="coefficient" data-value="${coeffValue}">${currentLang === 'ar' ? 'معامل' : 'Coeff'}: ${coeffValue}</span>`;
+        }
+
+        // تحديث الـ labels و placeholder
+        const labels = subject.querySelectorAll('.input-label');
+        labels.forEach(label => {
+            label.innerText = label.innerText
+                .replace(/TD/g, lang.td)
+                .replace(/TP/g, lang.tp)
+                .replace(/Exam|الامتحان/g, lang.ex);
+        });
+
+        // تحديث الـ input placeholder
+        subject.querySelectorAll('input').forEach(input => {
+            if(input.id.endsWith('_td')) input.placeholder = lang.td;
+            else if(input.id.endsWith('_tp')) input.placeholder = lang.tp;
+            else if(input.id.endsWith('_ex')) input.placeholder = lang.ex;
+        });
+
+        // تحديث نتائج المعدل
+        const resultDiv = subject.querySelector('.result');
+        if (resultDiv) {
+            resultDiv.innerText = resultDiv.innerText.replace(/المعدل|Grade/g, lang.result);
+        }
+    });
+
+    // أزرار الحساب
+    document.querySelectorAll('.calculate-btn').forEach(btn => {
+        btn.innerText = lang.calculate;
+    });
+}
+
+
+    // عرض الفصل الأول افتراضيًا
+    window.onload = function() {
+        showSemester('s1');
+    };
+    let visits = localStorage.getItem('visits') || 0;
+visits = parseInt(visits) + 1;
+localStorage.setItem('visits', visits);
+document.getElementById('visitor-counter').innerText = visits;
+</script>
+</body>
+<footer>
+    <p>email: imenelina_agoulmine@univ-biskra.dz</p>
+    <p>© Copyright saved</p>
+    
+</footer>
+</html>
